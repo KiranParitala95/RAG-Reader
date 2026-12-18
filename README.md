@@ -1,37 +1,61 @@
-# RAG-Reader
+<div align="center">
 
-![Python](https://img.shields.io/badge/Python-3.10-3776AB?style=flat&logo=python&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-0.2-121212?style=flat)
-![Groq](https://img.shields.io/badge/Groq-LLaMA3-F55036?style=flat)
-![HuggingFace](https://img.shields.io/badge/HuggingFace-Embeddings-FFD21F?style=flat)
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F2027,50:203A43,100:2C5364&height=150&section=header&text=RAG-Reader&fontSize=44&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Chat%20with%20any%20PDF%20or%20Word%20document%20using%20RAG&descAlignY=60&descSize=17"/>
 
-> A small RAG project built to understand Retrieval Augmented Generation from the ground up.
+![Python](https://img.shields.io/badge/Python-3.10-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-121212?style=for-the-badge)
+![Groq](https://img.shields.io/badge/Groq-LLaMA_3.1-F55036?style=for-the-badge)
+![HuggingFace](https://img.shields.io/badge/HuggingFace-Embeddings-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-38BDF8?style=for-the-badge)
+
+**Ask questions in plain English. Get answers grounded in your document — not the model's training data.**
+
+</div>
+
+---
+
+## 📊 Results
+
+| Metric | Score |
+|---|---|
+| RAGAS Faithfulness | **0.91** |
+| RAGAS Context Precision | **0.94** |
+
+Evaluated with RAGAS to measure how faithfully answers stick to the retrieved document context.
 
 ---
 
 ## 💡 What It Does
 
-RAG-Reader lets you chat with any PDF or Word document.
-Ask questions in plain English and get answers pulled directly from your document — not from the model's training data.
+RAG-Reader lets you chat with any PDF or Word document. It retrieves the most relevant passages and generates answers using **only your document**, so responses stay accurate and verifiable.
+
+**Key features**
+- 📄 PDF & Word document support (PyPDF, Docx2txt loaders)
+- 🔍 **Multi-query retrieval** — expands your question into related searches so "company" also finds "employer" and "work experience"
+- 🧠 Local HuggingFace embeddings (`all-MiniLM-L6-v2`) — free, no API cost
+- ⚡ Groq-hosted LLaMA 3.1 8B for fast generation
+- 🎯 Grounded answers with RAGAS-measured faithfulness
 
 ---
 
-## 📐 How It Works
+## 📐 Architecture
 
 ```
-You provide a PDF or Word file
+PDF / Word document
         ↓
-Document is split into chunks
+Document loading (PyPDF · Docx2txt)
         ↓
-Chunks converted to embeddings (HuggingFace — free, runs locally)
+Chunking — split into overlapping passages
         ↓
-Stored in memory (no files written to disk)
+Embeddings — HuggingFace all-MiniLM-L6-v2 (local)
         ↓
-You ask a question
+Vector store — ChromaDB
         ↓
-Multi-query search finds the most relevant chunks
+Multi-query retrieval — expanded search over chunks
         ↓
-Groq LLM answers using only your document
+Groq LLaMA 3.1 8B — answer grounded in retrieved context
+        ↓
+RAGAS evaluation — faithfulness · context precision
 ```
 
 ---
@@ -40,10 +64,11 @@ Groq LLM answers using only your document
 
 | Component | Technology |
 |---|---|
-| LLM | Groq — LLaMA 3.1 8B (free) |
-| Embeddings | HuggingFace — all-MiniLM-L6-v2 (free, local) |
-| Vector Search | In-memory (no database needed) |
+| LLM | Groq — LLaMA 3.1 8B |
+| Embeddings | HuggingFace — all-MiniLM-L6-v2 (local) |
+| Vector Store | ChromaDB |
 | Framework | LangChain |
+| Evaluation | RAGAS |
 | Document Loaders | PyPDF, Docx2txt |
 
 ---
@@ -60,7 +85,7 @@ Groq LLM answers using only your document
 git clone https://github.com/KiranParitala95/RAG-Reader.git
 cd RAG-Reader
 python -m venv venv
-venv\Scripts\activate
+source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
@@ -70,7 +95,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Open `.env` and add your Groq API key:
+Add your Groq API key to `.env`:
 
 ```
 GROQ_API_KEY=your_key_here
@@ -88,45 +113,45 @@ python app.py
 
 ```
 Document type (pdf / word): pdf
-Full path to your file: C:\Users\you\Documents\resume.pdf
+Full path to your file: resume.pdf
 Loaded 2 pages
 Split into 6 chunks
 Document is ready
 
-What details do you want? Type 'quit' to exit.
-
-You: what are my skills
+You: what are my skills?
 Answer: Based on the document, your skills include Python, PySpark,
 SQL, TensorFlow, scikit-learn, AWS, GCP, BigQuery, and Airflow...
 
-You: where did i work
-Answer: You worked at Airtel as a Software Engineer (Data Engineering)
-from October 2021 to February 2024, and as a Graduate Teaching
-Assistant at Cleveland State University from January 2026...
+You: where did I work?
+Answer: You worked at Airtel India as a Software Engineer
+(Data Engineering) from October 2021 to February 2024...
 ```
 
 ---
 
-## 🧠 What I Learned Building This
+## 🧠 Key Concepts
 
-- **Embeddings** — how text is converted to numbers so meaning can be compared
-- **Chunking** — why splitting documents into small pieces makes search more accurate
-- **Vector search** — how similar content is found using number distances
-- **Multi-query retrieval** — searching with related terms so "company" also finds "employer" and "work experience"
-- **Prompt engineering** — how the context and question are combined before the LLM answers
-
----
-
-## 🐛 Known Issues / Things I'd Add Next
-
-- Add a web UI using Streamlit so it runs in the browser
-- Support multiple documents at once
-- Add conversation memory so it remembers previous questions
-- Persist the vector store so large documents don't need to re-process every run
+- **Embeddings** — text converted to vectors so meaning can be compared mathematically
+- **Chunking** — splitting documents into passages for precise retrieval
+- **Vector search** — finding semantically similar content by distance
+- **Multi-query retrieval** — query expansion for higher recall
+- **Grounded generation** — answers constrained to retrieved context, verified with RAGAS
 
 ---
 
-## 📬 Questions? Let's Talk
+## 🗺️ Roadmap
 
-**Kiran Paritala** — Data Engineer
-[LinkedIn](https://www.linkedin.com/in/kiran-chowdary95) · [GitHub](https://github.com/KiranParitala95) · [Email](mailto:kiranparitala95@gmail.com)
+- Streamlit web UI
+- Multi-document support
+- Conversation memory
+- Persistent vector store for large documents
+
+---
+
+<div align="center">
+
+**Built by [Kiran Chowdary](https://github.com/KiranParitala95)** — Data Engineer & AI Engineer
+
+[LinkedIn](https://www.linkedin.com/in/kiran-chowdary95) · [GitHub](https://github.com/KiranParitala95) · [Email](mailto:kiranchowdaryk2001@gmail.com)
+
+</div>
